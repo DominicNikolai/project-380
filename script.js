@@ -631,8 +631,7 @@ function initShadersStuff() {
   canv.style.position = 'absolute';
   document.body.appendChild(canv);
   gl = canv.getContext('webgl');
-  //    canv.style.cursor = 'move';
-} // canvas creation
+} 
 
 canv.addEventListener('mousemove', mouseMove);
 canv.addEventListener('touchstart', touchMove);
