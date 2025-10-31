@@ -1,10 +1,10 @@
-"use strict";
+'use strict';
 
 /* based on complex 07a */
 
 let canv, gl;
 let animState;
-let maxx, maxy
+let maxx, maxy;
 let midx, midy;
 
 let order;
@@ -16,10 +16,10 @@ let frequencyHandle, freq;
 let pHandle, orderHandle, f;
 let colorPlanHandle;
 
-let p =[];
+let p = [];
 let st; // smooth transition
 
- let ui, uiv; // unser interface elements and values
+let ui, uiv; // unser interface elements and values
 const MAXORDER = 20;
 // timing for mouse interaction
 const CATCHTIME = 2000;
@@ -29,7 +29,7 @@ const RELEASETIME = 5000;
 
 let mousePos = {};
 
-const mrandom =  Math.random;
+const mrandom = Math.random;
 const mfloor = Math.floor;
 const mround = Math.round;
 const mceil = Math.ceil;
@@ -51,34 +51,32 @@ const msqrt = Math.sqrt;
 // miscellaneous functions
 //-----------------------------------------------------------------------------
 
-  function alea (min, max) {
-// random number [min..max[ . If no max is provided, [0..min[
+function alea(min, max) {
+  // random number [min..max[ . If no max is provided, [0..min[
 
-    if (typeof max == 'undefined') return min * mrandom();
-    return min + (max - min) * mrandom();
+  if (typeof max == 'undefined') return min * mrandom();
+  return min + (max - min) * mrandom();
+}
+
+// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+
+function intAlea(min, max) {
+  // random integer number [min..max[ . If no max is provided, [0..min[
+
+  if (typeof max == 'undefined') {
+    max = min;
+    min = 0;
   }
+  return mfloor(min + (max - min) * mrandom());
+} // intAlea
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
+function distance(p0, p1) {
+  /* distance between points */
 
-  function intAlea (min, max) {
-// random integer number [min..max[ . If no max is provided, [0..min[
-
-    if (typeof max == 'undefined') {
-      max = min; min = 0;
-    }
-    return mfloor(min + (max - min) * mrandom());
-  } // intAlea
-
+  return mhypot(p0[0] - p1[0], p0[1] - p1[1]);
+} // function distance
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-  function distance (p0, p1) {
-
-/* distance between points */
-
-    return mhypot (p0[0] - p1[0], p0[1] - p1[1]);
-
-  } // function distance
-// - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-
 
 /**
  * Converts an HSL color value to RGB. Conversion formula
@@ -91,29 +89,29 @@ const msqrt = Math.sqrt;
  * @param   {number}  l       The lightness
  * @return  {Array}           The RGB representation
  */
-function hslToRgb(h, s, l){
-    var r, g, b;
+function hslToRgb(h, s, l) {
+  var r, g, b;
 
-    if(s == 0){
-        r = g = b = l; // achromatic
-    }else{
-        var hue2rgb = function hue2rgb(p, q, t){
-            if(t < 0) t += 1;
-            if(t > 1) t -= 1;
-            if(t < 1/6) return p + (q - p) * 6 * t;
-            if(t < 1/2) return q;
-            if(t < 2/3) return p + (q - p) * (2/3 - t) * 6;
-            return p;
-        }
+  if (s == 0) {
+    r = g = b = l; // achromatic
+  } else {
+    var hue2rgb = function hue2rgb(p, q, t) {
+      if (t < 0) t += 1;
+      if (t > 1) t -= 1;
+      if (t < 1 / 6) return p + (q - p) * 6 * t;
+      if (t < 1 / 2) return q;
+      if (t < 2 / 3) return p + (q - p) * (2 / 3 - t) * 6;
+      return p;
+    };
 
-        var q = l < 0.5 ? l * (1 + s) : l + s - l * s;
-        var p = 2 * l - q;
-        r = hue2rgb(p, q, h + 1/3);
-        g = hue2rgb(p, q, h);
-        b = hue2rgb(p, q, h - 1/3);
-    }
+    var q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+    var p = 2 * l - q;
+    r = hue2rgb(p, q, h + 1 / 3);
+    g = hue2rgb(p, q, h);
+    b = hue2rgb(p, q, h - 1 / 3);
+  }
 
-    return [r,g,b];
+  return [r, g, b];
 } // function hslToRgb
 
 /*	============================================================================
@@ -135,10 +133,10 @@ Two returned functions obtained with two equal seeds are equivalent.
 function hashFunction(seed) {
   let n0 = 0xefc8249d;
   let n = n0;
-  mash((seed || Math.random())); // pre-compute n for seed
+  mash(seed || Math.random()); // pre-compute n for seed
   n0 = n; //
 
-	function mash(data) {
+  function mash(data) {
     data = data.toString() + 'U';
     n = n0;
     for (let i = 0; i < data.length; i++) {
@@ -158,8 +156,8 @@ function hashFunction(seed) {
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-function Noise1D (period, min = 0, max = 1, hash) {
-/* returns a 1D noise function.
+function Noise1D(period, min = 0, max = 1, hash) {
+  /* returns a 1D noise function.
    the (mandatory) hash function must return a value between 0 and 1. The hash function
    will be called with an integer number for a parameter.
   the returned function takes one parameter, and will always return the same value if called with the same parameter
@@ -169,18 +167,20 @@ suggestion : the hash parameter could be a function returned from a call to hash
 
 */
 
-  let currx, y0, y1;  // cached valued, to reduce number of calls to 'hash'
+  let currx, y0, y1; // cached valued, to reduce number of calls to 'hash'
   let phase = hash(0); // to shift the phase of different generators between each other;
 
-  return function(x) {
+  return function (x) {
     let xx = x / period + phase;
     let intx = mfloor(xx);
 
-    if (intx - 1 === currx) { // next integer interval
+    if (intx - 1 === currx) {
+      // next integer interval
       ++currx;
       y0 = y1;
       y1 = min + (max - min) * hash(currx + 1);
-    } else if (intx !== currx) { // unrelated interval
+    } else if (intx !== currx) {
+      // unrelated interval
       currx = intx;
       y0 = min + (max - min) * hash(currx);
       y1 = min + (max - min) * hash(currx + 1);
@@ -188,7 +188,7 @@ suggestion : the hash parameter could be a function returned from a call to hash
     let frac = xx - currx;
     let z = (3 - 2 * frac) * frac * frac;
     return z * y1 + (1 - z) * y0;
-  }
+  };
 } // Noise1D
 
 //-----------------------------------------------------------------------------
@@ -277,12 +277,12 @@ void main(){
 //************** Utility functions **************
 
 //Compile shader and combine with source
-function compileShader(shaderSource, shaderType){
+function compileShader(shaderSource, shaderType) {
   let shader = gl.createShader(shaderType);
   gl.shaderSource(shader, shaderSource);
   gl.compileShader(shader);
-  if(!gl.getShaderParameter(shader, gl.COMPILE_STATUS)){
-  	throw "Shader compile failed with: " + gl.getShaderInfoLog(shader);
+  if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) {
+    throw 'Shader compile failed with: ' + gl.getShaderInfoLog(shader);
   }
   return shader;
 }
@@ -292,7 +292,7 @@ function compileShader(shaderSource, shaderType){
 function getAttribLocation(program, name) {
   let attributeLocation = gl.getAttribLocation(program, name);
   if (attributeLocation === -1) {
-  	throw 'Cannot find attribute ' + name + '.';
+    throw 'Cannot find attribute ' + name + '.';
   }
   return attributeLocation;
 }
@@ -300,108 +300,107 @@ function getAttribLocation(program, name) {
 function getUniformLocation(program, name) {
   let attributeLocation = gl.getUniformLocation(program, name);
   if (attributeLocation === null) {
-  	throw 'Cannot find uniform ' + name + '.';
+    throw 'Cannot find uniform ' + name + '.';
   }
   return attributeLocation;
 }
-
 
 //--------------------------------------------------------------------
 // used to switch softly beetween free and controle positions
 // 0 for free
 function SmoothTransition(startValue = 0, defaultDuration = 2000) {
-  this.startValue = this.targetValue = this.currentValue = startValue ;
+  this.startValue = this.targetValue = this.currentValue = startValue;
   this.startTime = performance.now();
   this.defaultDuration = defaultDuration;
   this.duration = 1;
 } // SmoothTransition
 
-
-SmoothTransition.prototype.setValue = function(value, duration = this.defaultDuration) {
-// duration MUST be > 0
+SmoothTransition.prototype.setValue = function (
+  value,
+  duration = this.defaultDuration
+) {
+  // duration MUST be > 0
   this.startValue = this.currentValue;
   this.targetValue = value;
   this.duration = duration;
   this.startTime = performance.now();
-}
+};
 
-SmoothTransition.prototype.getValue = function() {
-  let alpha = mmin(1, mmax(0, (performance.now() - this.startTime) / this.duration)); // 0..1
-  alpha = (2 - alpha) * alpha;  // ease function - starts fast, ends slowly
-  return (this.currentValue =  this.targetValue * alpha + this.startValue * (1 - alpha));
-}
+SmoothTransition.prototype.getValue = function () {
+  let alpha = mmin(
+    1,
+    mmax(0, (performance.now() - this.startTime) / this.duration)
+  ); // 0..1
+  alpha = (2 - alpha) * alpha; // ease function - starts fast, ends slowly
+  return (this.currentValue =
+    this.targetValue * alpha + this.startValue * (1 - alpha));
+};
 
 //--------------------------------------------------------------------
-function relativeCoord (element, clientX, clientY) {
-
+function relativeCoord(element, clientX, clientY) {
   let style = element.currentStyle || window.getComputedStyle(element, null),
-      paddingLeftWidth = parseInt(style.paddingLeft, 10),
-      paddingTopWidth = parseInt(style.paddingTop, 10),
-      borderLeftWidth = parseInt(style.borderLeftWidth, 10),
-      borderTopWidth = parseInt(style.borderTopWidth, 10),
-      rect = element.getBoundingClientRect(),
-      x = clientX - paddingLeftWidth - borderLeftWidth - rect.left,
-      y = clientY - paddingTopWidth - borderTopWidth - rect.top;
+    paddingLeftWidth = parseInt(style.paddingLeft, 10),
+    paddingTopWidth = parseInt(style.paddingTop, 10),
+    borderLeftWidth = parseInt(style.borderLeftWidth, 10),
+    borderTopWidth = parseInt(style.borderTopWidth, 10),
+    rect = element.getBoundingClientRect(),
+    x = clientX - paddingLeftWidth - borderLeftWidth - rect.left,
+    y = clientY - paddingTopWidth - borderTopWidth - rect.top;
 
   return [x, y];
 }
 //- - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-function mouseMove (event) {
-
+function mouseMove(event) {
   let clx, cly;
 
-    [clx, cly] = relativeCoord(canv, event.clientX, event.clientY);
-    mousePos.x = clx;
-    mousePos.y = cly;
+  [clx, cly] = relativeCoord(canv, event.clientX, event.clientY);
+  mousePos.x = clx;
+  mousePos.y = cly;
 
-    if (uiv.interact && st.targetValue != 1) st.setValue(1, CATCHTIME);
-    if (! uiv.interact && st.targetValue != 0) st.setValue(0, RELEASETIME);
+  if (uiv.interact && st.targetValue != 1) st.setValue(1, CATCHTIME);
+  if (!uiv.interact && st.targetValue != 0) st.setValue(0, RELEASETIME);
 } // mouseMove
 
 //- - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-function touchMove (event) {
-
+function touchMove(event) {
   if (event.touches.length != 1) return; // ignore but single touch
   mouseMove(event.touches[0]); // suppose index 0 - not really guaranteed
-
 } // touchMove
 //- - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 
-function touchStop (event) {
-
-    if (st.targetValue != 0) st.setValue(0, RELEASETIME);
-
+function touchStop(event) {
+  if (st.targetValue != 0) st.setValue(0, RELEASETIME);
 } // touchStop
 
 //------------------------------------------------------------------------
 function toggleMenu() {
-  if (menu.classList.contains("hidden")) {
-    menu.classList.remove ("hidden");
-    this.innerHTML ="close controls";
+  if (menu.classList.contains('hidden')) {
+    menu.classList.remove('hidden');
+    this.innerHTML = 'close controls';
   } else {
-    menu.classList.add ("hidden");
-    this.innerHTML ="controls";
+    menu.classList.add('hidden');
+    this.innerHTML = 'controls';
   }
 } // toggleMenu
 //------------------------------------------------------------------------
 function prepareUI() {
   ui = {};
   uiv = {};
-  ['order','colorplan','frequency','speed','interact'].forEach(ctrlName => ui[ctrlName] = document.getElementById(ctrlName));
+  ['order', 'colorplan', 'frequency', 'speed', 'interact'].forEach(
+    ctrlName => (ui[ctrlName] = document.getElementById(ctrlName))
+  );
 
-  registerControl("colorplan", readUICheck, "change", changeColorPlan);
-  registerControl("order", readUIInt, "input", changeOrder);
-  registerControl("frequency",readUIFloat,"input", changeFrequency);
-  registerControl("speed",readUIFloat,"input", changeSpeed);
-  registerControl("interact",readUICheck,"input", changeInteract);
-
+  registerControl('colorplan', readUICheck, 'change', changeColorPlan);
+  registerControl('order', readUIInt, 'input', changeOrder);
+  registerControl('frequency', readUIFloat, 'input', changeFrequency);
+  registerControl('speed', readUIFloat, 'input', changeSpeed);
+  registerControl('interact', readUICheck, 'input', changeInteract);
 } // prepareUI
 
 //------------------------------------------------------------------------
 function readUI() {
-
   if (ui.registered) {
     for (const ctrl in ui.registered) ui.registered[ctrl].readF();
   }
@@ -413,19 +412,24 @@ function readUI() {
 }
 
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
-function registerControl (controlName, readFunction, changeEvent, changedFunction) {
-/* provides simple way to associate controls with their read / update / changeEvent / changed functions
+function registerControl(
+  controlName,
+  readFunction,
+  changeEvent,
+  changedFunction
+) {
+  /* provides simple way to associate controls with their read / update / changeEvent / changed functions
 since many (but not all) controls work almost the same way */
-/* changeEvent and changedEvent are optional */
+  /* changeEvent and changedEvent are optional */
 
   const ctrl = ui[controlName];
   ui.registered = ui.registered || [];
   ui.registered.push(ctrl); // NEVER register a control twice !!!
   ctrl.readF = readFunction;
   if (changeEvent) {
-    ctrl.addEventListener(changeEvent, (event) => {
+    ctrl.addEventListener(changeEvent, event => {
       readFunction.call(ctrl);
-      if (changedFunction) changedFunction.call(ctrl,event);
+      if (changedFunction) changedFunction.call(ctrl, event);
     });
   }
 } // registerControl
@@ -450,7 +454,6 @@ function changeColorPlan() {
 function changeOrder() {
   order = uiv.order;
   gl.uniform1i(orderHandle, order);
-
 }
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 function changeFrequency() {
@@ -464,8 +467,7 @@ function changeSpeed() {
 }
 // - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - - -
 function changeInteract() {
-    if (! uiv.interact && (st.targetValue != 0)) st.setValue(0, RELEASETIME);
-
+  if (!uiv.interact && st.targetValue != 0) st.setValue(0, RELEASETIME);
 }
 //---------------------------------------------------------
 function resize() {
@@ -485,70 +487,66 @@ function resize() {
     mousePos.y = midy;
   }
 
-	gl.viewport(0, 0, maxx, maxy);
+  gl.viewport(0, 0, maxx, maxy);
 
   gl.uniform1f(widthHandle, maxx);
   gl.uniform1f(heightHandle, maxy);
-
 }
 
 //---------------------------------------------------------
 
 let animate;
-{ // scope for animate
+{
+  // scope for animate
 
-let prevTime = 0;
-let modifiedTime = 0;
-animate = function(tStamp) {
+  let prevTime = 0;
+  let modifiedTime = 0;
+  animate = function (tStamp) {
+    let dt;
+    let px, py, stVal;
 
-  let dt;
-  let px, py, stVal;
-
-  if (animState == 0 && startOver()) {
-    ++animState;
-    prevTime = tStamp;
-  }
-
-  switch (animState) {
-
-    case 1 :
-    // functions for the points
-      const cx = maxx / mmin(maxx, maxy);
-      const cy = maxy / mmin(maxx, maxy);
-      modifiedTime += (tStamp - prevTime) * speed;
+    if (animState == 0 && startOver()) {
+      ++animState;
       prevTime = tStamp;
-    	//Send uniforms to program
-      stVal = st.getValue();
-      for (let k = 0; k < MAXORDER; ++k) {
-        let px = f[k][0](modifiedTime);
-        let py = f[k][1](modifiedTime);
-        if (k == 0) {
-          px = ((mousePos.x / maxx) - 0.5) * 2 * stVal + px * (1 - stVal); // -1 + 1
-          py = (0.5 - (mousePos.y / maxy)) * 2 * stVal + py * (1 - stVal); // -1 + 1
-        } else if (k == 1) {
-          px = ((0.5 - mousePos.x / maxx)) * 2 * stVal + px * (1 - stVal); // -1 + 1
-          py = ((mousePos.y / maxy - 0.5)) * 2 * stVal + py * (1 - stVal); // -1 + 1
+    }
+
+    switch (animState) {
+      case 1:
+        // functions for the points
+        const cx = maxx / mmin(maxx, maxy);
+        const cy = maxy / mmin(maxx, maxy);
+        modifiedTime += (tStamp - prevTime) * speed;
+        prevTime = tStamp;
+        //Send uniforms to program
+        stVal = st.getValue();
+        for (let k = 0; k < MAXORDER; ++k) {
+          let px = f[k][0](modifiedTime);
+          let py = f[k][1](modifiedTime);
+          if (k == 0) {
+            px = (mousePos.x / maxx - 0.5) * 2 * stVal + px * (1 - stVal); // -1 + 1
+            py = (0.5 - mousePos.y / maxy) * 2 * stVal + py * (1 - stVal); // -1 + 1
+          } else if (k == 1) {
+            px = (0.5 - mousePos.x / maxx) * 2 * stVal + px * (1 - stVal); // -1 + 1
+            py = (mousePos.y / maxy - 0.5) * 2 * stVal + py * (1 - stVal); // -1 + 1
+          }
+
+          p[2 * k] = px * cx;
+          p[2 * k + 1] = py * cy;
         }
+        gl.uniform2fv(pHandle, p);
 
-        p[2 * k] = px * cx;
-        p[2 * k + 1] = py * cy;
-      }
-      gl.uniform2fv(pHandle,p);
+        //Draw a triangle strip connecting vertices 0-4
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+        break;
+    } // switch
 
-      //Draw a triangle strip connecting vertices 0-4
-      gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-      break;
-  } // switch
-
-  requestAnimationFrame(animate);
-
-} // animate
+    requestAnimationFrame(animate);
+  }; // animate
 } // scope for animate;
 
 //---------------------------------------------------------
 
 function startOver() {
-
   readUI();
 
   resize();
@@ -557,23 +555,22 @@ function startOver() {
   gl.uniform1f(frequencyHandle, frequency);
 
   f = [];
-  for (let k = 0 ; k < MAXORDER; ++k) {
+  for (let k = 0; k < MAXORDER; ++k) {
     f[k] = noise2D();
   }
-
 
   return true;
 
   function noise2D() {
-    return [Noise1D(alea(12000, 20000),-1,1,hashFunction()),
-            Noise1D(alea(12000, 20000),-1,1,hashFunction())];
+    return [
+      Noise1D(alea(12000, 20000), -1, 1, hashFunction()),
+      Noise1D(alea(12000, 20000), -1, 1, hashFunction())
+    ];
   }
-
 } // startOver
 
 //---------------------------------------------------------
 function initShadersStuff() {
-
   //************** Create shaders **************
 
   //Create vertex and fragment shaders
@@ -590,10 +587,14 @@ function initShadersStuff() {
 
   //Set up rectangle covering entire canvas
   let vertexData = new Float32Array([
-    -1.0,  1.0, 	// top left
-    -1.0, -1.0, 	// bottom left
-     1.0,  1.0, 	// top right
-     1.0, -1.0, 	// bottom right
+    -1.0,
+    1.0, // top left
+    -1.0,
+    -1.0, // bottom left
+    1.0,
+    1.0, // top right
+    1.0,
+    -1.0 // bottom right
   ]);
 
   // Create vertex buffer
@@ -603,13 +604,14 @@ function initShadersStuff() {
   // Layout of our data in the vertex buffer
   let positionHandle = getAttribLocation(program, 'position');
   gl.enableVertexAttribArray(positionHandle);
-  gl.vertexAttribPointer(positionHandle,
-    2, 				// position is a vec2 (2 values per component)
+  gl.vertexAttribPointer(
+    positionHandle,
+    2, // position is a vec2 (2 values per component)
     gl.FLOAT, // each component is a float
-    false, 		// don't normalize values
-    2 * 4, 		// two 4 byte float components per vertex (32 bit float is 4 bytes)
-    0 				// how many bytes inside the buffer to start from
-    );
+    false, // don't normalize values
+    2 * 4, // two 4 byte float components per vertex (32 bit float is 4 bytes)
+    0 // how many bytes inside the buffer to start from
+  );
 
   //Get uniform handles
 
@@ -621,32 +623,31 @@ function initShadersStuff() {
   colorPlanHandle = getUniformLocation(program, 'colorPlan');
 }
 
-
 //---------------------------------------------------------
 // beginning of execution
 
-  {
-    canv = document.createElement('canvas');
-    canv.style.position="absolute";
-    document.body.appendChild(canv);
-    gl = canv.getContext('webgl');
-//    canv.style.cursor = 'move';
-  } // canvas creation
+{
+  canv = document.createElement('canvas');
+  canv.style.position = 'absolute';
+  document.body.appendChild(canv);
+  gl = canv.getContext('webgl');
+  //    canv.style.cursor = 'move';
+} // canvas creation
 
-  canv.addEventListener('mousemove', mouseMove);
-  canv.addEventListener('touchstart', touchMove);
-  canv.addEventListener('touchmove', touchMove);
-  canv.addEventListener('touchend', touchStop);
-  canv.addEventListener('touchcancel', touchStop);
+canv.addEventListener('mousemove', mouseMove);
+canv.addEventListener('touchstart', touchMove);
+canv.addEventListener('touchmove', touchMove);
+canv.addEventListener('touchend', touchStop);
+canv.addEventListener('touchcancel', touchStop);
 
-  window.addEventListener('resize', resize);
+window.addEventListener('resize', resize);
 /* controls toggle */
 
-  document.querySelector("#controls").addEventListener("click", toggleMenu);
+document.querySelector('#controls').addEventListener('click', toggleMenu);
 
-  initShadersStuff();
+initShadersStuff();
 
-  prepareUI();
-  st = new SmoothTransition(0, 2000);
-  animState = 0; // to startOver
-  requestAnimationFrame(animate);
+prepareUI();
+st = new SmoothTransition(0, 2000);
+animState = 0; // to startOver
+requestAnimationFrame(animate);
