@@ -1,6 +1,5 @@
 'use strict';
 
-/* based on complex 07a */
 
 let canv, gl;
 let animState;
