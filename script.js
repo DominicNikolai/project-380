@@ -1,6 +1,3 @@
-'use strict';
-
-
 let canv, gl;
 let animState;
 let maxx, maxy;
@@ -630,7 +627,7 @@ function initShadersStuff() {
   canv.style.position = 'absolute';
   document.body.appendChild(canv);
   gl = canv.getContext('webgl');
-} 
+}
 
 canv.addEventListener('mousemove', mouseMove);
 canv.addEventListener('touchstart', touchMove);
